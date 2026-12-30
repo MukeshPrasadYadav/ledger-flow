@@ -1,6 +1,7 @@
 package com.ledgerflow.user_service.controller;
 
 
+import com.ledgerflow.common_library.response.ApiResponse;
 import com.ledgerflow.user_service.dto.LoginResponseDto;
 import com.ledgerflow.user_service.dto.LoginUserDto;
 import com.ledgerflow.user_service.dto.RegisterUserDto;
@@ -25,15 +26,15 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<Boolean> registerUser(@Valid @RequestBody RegisterUserDto registerUserDto){
+    public ResponseEntity<ApiResponse<Void>> registerUser(@Valid @RequestBody RegisterUserDto registerUserDto){
        boolean res = userService.registerUser(registerUserDto);
-        return ResponseEntity.ok(res);
+        return ResponseEntity.ok(ApiResponse.success("Registered successfully"));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Void> signIn(@Valid @RequestBody LoginUserDto loginUserDto){
+    public ResponseEntity<ApiResponse<Void>> signIn(@Valid @RequestBody LoginUserDto loginUserDto){
         LoginResponseDto response = userService.loginUser(loginUserDto);
-        log.info("response from login: {}",response);
+
 
         return  ResponseEntity.ok()
                 .header(
@@ -45,7 +46,7 @@ public class UserController {
                         HttpHeaders.SET_COOKIE,
                         CookieUtils.createRefreshTokenCookie(response.refreshToken()).toString()
                 )
-                .body(null);
+                .body(ApiResponse.success("logged in successfully"));
 
     }
 

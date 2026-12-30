@@ -1,12 +1,13 @@
 package com.ledgerflow.user_service.service;
 
+import com.ledgerflow.common_library.Exceptions.auth.UserAlreadyExistsException;
+import com.ledgerflow.common_library.Exceptions.auth.UserNotFoundException;
 import com.ledgerflow.user_service.dto.LoginResponseDto;
 import com.ledgerflow.user_service.dto.LoginUserDto;
 import com.ledgerflow.user_service.dto.RegisterUserDto;
 import com.ledgerflow.user_service.dto.UserDetails;
 import com.ledgerflow.user_service.entity.User;
-import com.ledgerflow.user_service.exceptions.DublicateResourceException;
-import com.ledgerflow.user_service.exceptions.UserNotFoundException;
+
 import com.ledgerflow.user_service.repository.UserRepository;
 import com.ledgerflow.user_service.security.JwtService;
 import jakarta.ws.rs.BadRequestException;
@@ -18,9 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.UUID;
+
 
 @Service
 @RequiredArgsConstructor
@@ -37,10 +36,10 @@ public class UserServiceImpl implements UserService {
         String phone = registerUserDto.phone();
 
         if(userRepository.existsBYEmail(email)){
-            throw  new DublicateResourceException("User already exists with the email: "+email);
+            throw  new UserAlreadyExistsException("User already exists with the email: "+email);
         }
         if(userRepository.existsByPhone(phone)){
-            throw new DublicateResourceException("User already exists with the phone: "+phone);
+            throw new UserAlreadyExistsException("User already exists with the phone: "+phone);
         }
 
         User user = User.builder()

@@ -1,8 +1,9 @@
-
+package com.ledgerflow.common_library.response;
 
 import lombok.Builder;
 import org.springframework.http.HttpStatus;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -10,7 +11,7 @@ import java.util.List;
 public record ErrorResponse(
         String message,
         HttpStatus status,
-        LocalDateTime timeStamp,
+        Instant timeStamp,
         List<String> subErrors
 ) {
 }

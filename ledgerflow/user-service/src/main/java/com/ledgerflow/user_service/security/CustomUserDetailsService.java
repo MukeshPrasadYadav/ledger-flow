@@ -1,7 +1,8 @@
 package com.ledgerflow.user_service.security;
 
 
-import com.ledgerflow.user_service.exceptions.UserNotFoundException;
+
+import com.ledgerflow.common_library.Exceptions.auth.UserNotFoundException;
 import com.ledgerflow.user_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
