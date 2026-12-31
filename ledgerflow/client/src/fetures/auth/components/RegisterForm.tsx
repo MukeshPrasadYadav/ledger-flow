@@ -139,7 +139,7 @@ const RegisterForm = ({
           phone: values.phone.trim(),
         };
 
-        const res = await axios.post("http://localhost:8082/users/user/register",payload)
+        const res = await axios.post("http://localhost:8080/users/user/register",payload)
 
         console.log("Registration payload:", res);
         if(res.status == 200){
