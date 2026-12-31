@@ -3,6 +3,7 @@ package com.ledgerflow.user_service.security;
 
 
 import com.ledgerflow.common_library.Exceptions.auth.UserNotFoundException;
+import com.ledgerflow.user_service.entity.User;
 import com.ledgerflow.user_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,6 +20,12 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String id) throws UsernameNotFoundException {
 
-        return (UserDetails) userRepository.findById(UUID.fromString(id)).orElseThrow(()-> new UserNotFoundException("User not found"));
+        User user = userRepository.findById(UUID.fromString(id)).orElseThrow(()-> new UserNotFoundException("User not found"));
+
+        return org.springframework.security.core.userdetails.User.builder()
+                .username(user.getId().toString())
+                .password(user.getPassword())
+                .authorities("ROLE_"+user.getRole().name())
+                .build();
     }
 }
