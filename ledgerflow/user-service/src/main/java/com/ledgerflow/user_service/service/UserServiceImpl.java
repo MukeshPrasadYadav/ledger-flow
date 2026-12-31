@@ -12,6 +12,7 @@ import com.ledgerflow.user_service.repository.UserRepository;
 import com.ledgerflow.user_service.security.JwtService;
 import jakarta.ws.rs.BadRequestException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
@@ -60,6 +62,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public LoginResponseDto loginUser(LoginUserDto loginUserDto) {
+
+        log.info("login log checking");
 
         User user = userRepository.findByEmail(loginUserDto.email())
                 .orElseThrow(() -> new UserNotFoundException("No user exists with this email"));
