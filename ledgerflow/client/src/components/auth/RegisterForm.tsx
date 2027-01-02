@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { Navigate, useNavigate } from "react-router-dom";
-import api from "../../../lib/axios";
-import { AuthService } from "../../../app/services/AuthService";
+import api from "../../lib/axios";
+import { AuthService } from "../../app/services/AuthService";
 
 // ===============================
 // VALIDATION SCHEMA
