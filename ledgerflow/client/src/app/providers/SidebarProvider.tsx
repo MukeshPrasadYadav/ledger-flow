@@ -1,11 +1,11 @@
-import MainSider from "../../components/common/MainSIder";
+import MainSidebar from "../../components/common/MainSidebar";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "../../components/ui/sidebar";
 
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <MainSider />
+      <MainSidebar />
       <SidebarInset className="bg-[#F8FAFC]">
         <header className="flex h-14 items-center gap-3 border-b border-[#E2E8F0] bg-white px-4">
           <SidebarTrigger />

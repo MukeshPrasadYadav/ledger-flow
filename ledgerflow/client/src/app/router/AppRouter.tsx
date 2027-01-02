@@ -6,16 +6,16 @@ import {
   Navigate,
 } from "react-router-dom";
 
-import LoginPage from "../../fetures/auth/pages/LoginPage";
+import LoginPage from "../../features/auth/pages/LoginPage";
 
 
-import RegisterPage from "../../fetures/auth/pages/RegisterPage";
+import RegisterPage from "../../features/auth/pages/RegisterPage";
 
 
 
 import ProtectedRoute from "./ProtectedRoute";
 import AppLayout from "../../components/layout/AppLayout";
-import DashboardPage from "../../fetures/home/DashboardPage";
+import DashboardPage from "../../features/home/DashboardPage";
 
 const AppRouter = () => {
 
@@ -36,12 +36,11 @@ const AppRouter = () => {
           <Route element={<AppLayout />}>
 
             <Route path="/dashboard" element={<DashboardPage />} />
-
-            {/* <Route path="/accounts" element={<AccountsPage />} />
-
-            <Route path="/transactions" element={<TransactionsPage />} />
-
-            <Route path="/ledger" element={<LedgerPage />} /> */}
+            <Route path="/ledger" element={<DashboardPage />} />
+            <Route path="/holds" element={<DashboardPage />} />
+            <Route path="/outbox" element={<DashboardPage />} />
+            <Route path="/compliance" element={<DashboardPage />} />
+            <Route path="/settings" element={<DashboardPage />} />
 
           </Route>
         </Route>

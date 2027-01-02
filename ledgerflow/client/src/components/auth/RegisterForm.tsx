@@ -15,8 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import axios from "axios";
-import { Navigate, useNavigate } from "react-router-dom";
-import api from "../../lib/axios";
+import { useNavigate } from "react-router-dom";
 import { AuthService } from "../../app/services/AuthService";
 
 // ===============================
@@ -118,9 +117,8 @@ const RegisterForm = ({
 
       result.error.issues.forEach((issue) => {
         const field = issue.path[0];
-
-        if (field && !errors[field]) {
-          errors[field as string] = issue.message;
+        if (typeof field === "string" && !errors[field]) {
+          errors[field] = issue.message;
         }
       });
 
@@ -145,22 +143,29 @@ const RegisterForm = ({
        // const res  = await api.post("/users/user/register",payload)
         // const res = await axios.post("http://localhost:8080/users/user/register",payload)
 
-        const res = AuthService.registerUser(payload);
-
-        console.log("Registration payload:", res);
-        if(res.status == 200){
-            navigate("/login")
+        const res = await AuthService.registerUser(payload);
+        if (!res.success) {
+          setSubmitError(res.error?.message || res.message || "Registration failed.");
+          return;
         }
 
         await onSubmit(payload);
-      } catch (error: any) {
+        navigate("/login");
+      } catch (error: unknown) {
         console.error("Registration failed:", error);
-
-        setSubmitError(
-          error?.response?.data?.message ||
-          error?.message ||
-          "Registration failed. Please try again."
-        );
+        if (axios.isAxiosError<{ message?: string }>(error)) {
+          setSubmitError(
+            error.response?.data?.message ||
+              error.message ||
+              "Registration failed. Please try again."
+          );
+        } else {
+          setSubmitError(
+            error instanceof Error
+              ? error.message
+              : "Registration failed. Please try again."
+          );
+        }
       } finally {
         setSubmitting(false);
       }
