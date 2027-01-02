@@ -12,20 +12,20 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { AuthService } from "../../../app/services/AuthService";
+
+const PHONE_REGEX = /^[6-9]\d{9}$/;
 
 const loginSchema = z.object({
   identifier: z
     .string()
     .trim()
     .min(1, "Email or phone number is required")
-    .refine(
-      (value) => {
-        const isEmail = z.string().email().safeParse(value).success;
-        const isPhone = /^[6-9]\d{9}$/.test(value);
-        return isEmail || isPhone;
-      },
-      "Enter a valid email address or 10-digit phone number"
-    ),
+    .refine((value) => {
+      const isEmail = z.string().email().safeParse(value).success;
+      const isPhone = PHONE_REGEX.test(value);
+      return isEmail || isPhone;
+    }, "Enter a valid email address or 10-digit phone number"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -44,6 +44,43 @@ interface LoginFormProps {
   onRegisterClick?: () => void;
   onForgotPassword?: () => void;
 }
+
+const BrandPanel = () => (
+  <div className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 text-white md:flex">
+    <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+
+    <div className="relative z-10">
+      <div className="flex items-center gap-3">
+        <div className="rounded-xl bg-primary p-2.5">
+          <Wallet size={25} />
+        </div>
+        <span className="text-2xl font-bold tracking-tight">LedgerFlow</span>
+      </div>
+      <p className="mt-2 text-sm text-slate-400">
+        Smarter. Safer. Transparent.
+      </p>
+    </div>
+
+    <div className="relative z-10 my-12">
+      <div className="mb-6 inline-flex rounded-xl bg-blue-500/10 p-4 text-blue-400">
+        <ShieldCheck size={38} />
+      </div>
+      <h1 className="max-w-sm text-4xl font-bold leading-tight">
+        Your finances, all in one place.
+      </h1>
+      <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">
+        Experience smarter financial management. Track your accounts, monitor
+        transactions and stay in control of your money.
+      </p>
+    </div>
+
+    <div className="relative z-10 border-t border-slate-700 pt-6">
+      <p className="text-xs text-slate-500">
+        © 2026 LedgerFlow. All rights reserved.
+      </p>
+    </div>
+  </div>
+);
 
 const LoginForm = ({
   onSubmit,
@@ -72,9 +109,8 @@ const LoginForm = ({
       }
       return errors;
     },
-    onSubmit: async (values, { setSubmitting, setTouched }) => {
+    onSubmit: async (values, { setSubmitting }) => {
       setSubmitError(null);
-      setTouched({ identifier: true, password: true });
 
       const trimmed = values.identifier.trim();
       const isEmail = z.string().email().safeParse(trimmed).success;
@@ -91,20 +127,29 @@ const LoginForm = ({
       };
 
       try {
-        const res = await axios.post(
-          "http://localhost:8080/users/user/login",
-          payload
-        );
-
-        if (res.status === 200) {
-          await onSubmit?.(payload);
+        if (onSubmit) {
+          await onSubmit(payload);
           navigate("/");
+          return;
         }
+
+        const res = await AuthService.login(payload);
+        if (res.success) {
+          navigate("/");
+          return;
+        }
+
+        setSubmitError(
+          res.error?.message || res.message || "Invalid email or password."
+        );
       } catch (error) {
         if (axios.isAxiosError(error)) {
-          const serverMessage =
-            (error.response?.data as { message?: string } | undefined)?.message;
-          setSubmitError(serverMessage || "Invalid email or password.");
+          const data = error.response?.data as
+            | { message?: string; error?: { message?: string } }
+            | undefined;
+          setSubmitError(
+            data?.error?.message || data?.message || "Invalid email or password."
+          );
         } else {
           setSubmitError("Login failed. Please try again.");
         }
@@ -114,17 +159,7 @@ const LoginForm = ({
     },
   });
 
-  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const errors = await formik.validateForm();
-    if (Object.keys(errors).length > 0) {
-      formik.setTouched({ identifier: true, password: true });
-      return;
-    }
-    formik.handleSubmit(e);
-  };
-
-  const inputClass = (field: "identifier" | "password") =>
+  const getInputClass = (field: "identifier" | "password") =>
     `w-full rounded-lg border bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-blue-100 ${
       formik.touched[field] && formik.errors[field]
         ? "border-red-400"
@@ -134,45 +169,8 @@ const LoginForm = ({
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-white shadow-xl md:grid-cols-2">
-        {/* LEFT BRANDING PANEL */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 text-white md:flex">
-          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+        <BrandPanel />
 
-          <div className="relative z-10">
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-primary p-2.5">
-                <Wallet size={25} />
-              </div>
-              <span className="text-2xl font-bold tracking-tight">
-                LedgerFlow
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-slate-400">
-              Smarter. Safer. Transparent.
-            </p>
-          </div>
-
-          <div className="relative z-10 my-12">
-            <div className="mb-6 inline-flex rounded-xl bg-blue-500/10 p-4 text-blue-400">
-              <ShieldCheck size={38} />
-            </div>
-            <h1 className="max-w-sm text-4xl font-bold leading-tight">
-              Your finances, all in one place.
-            </h1>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">
-              Experience smarter financial management. Track your accounts, monitor
-              transactions and stay in control of your money.
-            </p>
-          </div>
-
-          <div className="relative z-10 border-t border-slate-700 pt-6">
-            <p className="text-xs text-slate-500">
-              © 2026 LedgerFlow. All rights reserved.
-            </p>
-          </div>
-        </div>
-
-        {/* RIGHT LOGIN FORM */}
         <div className="flex items-center justify-center px-6 py-14 sm:px-10">
           <div className="w-full max-w-md">
             <div className="mb-10">
@@ -194,7 +192,11 @@ const LoginForm = ({
               </p>
             </div>
 
-            <form onSubmit={handleFormSubmit} noValidate className="space-y-5">
+            <form
+              onSubmit={formik.handleSubmit}
+              noValidate
+              className="space-y-5"
+            >
               {submitError && (
                 <div
                   role="alert"
@@ -204,7 +206,6 @@ const LoginForm = ({
                 </div>
               )}
 
-              {/* EMAIL */}
               <div>
                 <label
                   htmlFor="identifier"
@@ -223,7 +224,7 @@ const LoginForm = ({
                     type="email"
                     placeholder="you@example.com"
                     autoComplete="username"
-                    className={inputClass("identifier")}
+                    className={getInputClass("identifier")}
                     value={formik.values.identifier}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -236,7 +237,6 @@ const LoginForm = ({
                 )}
               </div>
 
-              {/* PASSWORD */}
               <div>
                 <label
                   htmlFor="password"
@@ -255,7 +255,7 @@ const LoginForm = ({
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     autoComplete="current-password"
-                    className={`${inputClass("password")} pr-12`}
+                    className={`${getInputClass("password")} pr-12`}
                     value={formik.values.password}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -276,8 +276,7 @@ const LoginForm = ({
                 )}
               </div>
 
-              {/* FORGOT PASSWORD */}
-              <div className="flex items-center justify-end gap-3">
+              <div className="flex items-center justify-end">
                 <button
                   type="button"
                   onClick={onForgotPassword}
@@ -287,7 +286,6 @@ const LoginForm = ({
                 </button>
               </div>
 
-              {/* SUBMIT */}
               <button
                 type="submit"
                 disabled={formik.isSubmitting}
@@ -304,7 +302,6 @@ const LoginForm = ({
               </button>
             </form>
 
-            {/* REGISTER LINK */}
             <div className="mt-8 text-center text-sm text-text-secondary">
               Don&apos;t have an account?{" "}
               <button
