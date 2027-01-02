@@ -15,12 +15,13 @@ import RegisterPage from "../../fetures/auth/pages/RegisterPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import AppLayout from "../../components/layout/AppLayout";
+import DashboardPage from "../../fetures/home/DashboardPage";
 
 const AppRouter = () => {
 
   // Temporary authentication state.
   // Replace with AuthContext when authentication is implemented.
-  const isAuthenticated = false;
+  const isAuthenticated = true;
 
   return (
     <BrowserRouter>
@@ -34,9 +35,9 @@ const AppRouter = () => {
         <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
           <Route element={<AppLayout />}>
 
-            {/* <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
 
-            <Route path="/accounts" element={<AccountsPage />} />
+            {/* <Route path="/accounts" element={<AccountsPage />} />
 
             <Route path="/transactions" element={<TransactionsPage />} />
 

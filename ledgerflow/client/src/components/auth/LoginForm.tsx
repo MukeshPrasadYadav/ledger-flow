@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { AuthService } from "../../../app/services/AuthService";
+import { AuthService } from "../../app/services/AuthService";
 
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 
