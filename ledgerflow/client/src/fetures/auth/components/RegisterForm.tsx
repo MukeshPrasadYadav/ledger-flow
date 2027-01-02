@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { Navigate, useNavigate } from "react-router-dom";
+import api from "../../../lib/axios";
+import { AuthService } from "../../../app/services/AuthService";
 
 // ===============================
 // VALIDATION SCHEMA
@@ -64,13 +66,13 @@ const registerSchema = z
 // ===============================
 
 export interface RegisterFormValues {
-  firstName: string;
-  middleName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  password: string;
-  confirmPassword: string;
+      firstName: string;
+      middleName:  string;
+      lastName: string;
+      email: string;
+      phone: string;
+      password: string;
+      confirmPassword: string;
 }
 
 interface RegisterFormProps {
@@ -139,7 +141,11 @@ const RegisterForm = ({
           phone: values.phone.trim(),
         };
 
-        const res = await axios.post("http://localhost:8080/users/user/register",payload)
+
+       // const res  = await api.post("/users/user/register",payload)
+        // const res = await axios.post("http://localhost:8080/users/user/register",payload)
+
+        const res = AuthService.registerUser(payload);
 
         console.log("Registration payload:", res);
         if(res.status == 200){
